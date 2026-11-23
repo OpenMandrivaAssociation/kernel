@@ -185,7 +185,7 @@
 # compose tar.xz name and release
 %define kernelversion 7
 %define patchlevel 3
-%define sublevel 5
+%define sublevel 6
 #define relc 7
 
 # Having different top level names for packges means that you have to remove
@@ -250,7 +250,7 @@
 Summary:	Linux kernel built for %{distribution}
 Name:		kernel%{?relc:-rc}
 Version:	%{kernelversion}.%{patchlevel}%{?sublevel:.%{sublevel}}
-Release:	%{?relc:0.rc%{relc}.}2
+Release:	%{?relc:0.rc%{relc}.}1
 License:	GPL-2.0
 Group:		System/Kernel and hardware
 ExclusiveArch:	%{ix86} %{x86_64} %{armx} %{riscv} %{loongarch64}
@@ -447,8 +447,9 @@ Patch100:	security_tirdad.patch
 # Bring back ashmem -- anbox and waydroid still need it
 Patch211:	revert-721412ed3d819e767cac2b06646bf03aa158aaec.patch
 # Modular binder and ashmem -- let's try to make anbox happy
-Patch212:	https://salsa.debian.org/kernel-team/linux/raw/master/debian/patches/debian/android-enable-building-ashmem-and-binder-as-modules.patch
-Patch213:	https://salsa.debian.org/kernel-team/linux/raw/master/debian/patches/debian/export-symbols-needed-by-android-drivers.patch
+# salsa.debian.org no longer serves the master-branch copies.
+Patch212:	android-enable-building-ashmem-and-binder-as-modules.patch
+Patch213:	export-symbols-needed-by-android-drivers.patch
 Patch216:	restore-exporting-symbols-needed-by-binder.patch
 
 Patch214:	ras-fix-build-without-debugfs.patch
@@ -463,8 +464,9 @@ Patch220:	drm-amd-display-add-RGBA8888-format.patch
 Patch221:	drm-amd-display-fix-DCE-crossbar-for-RGBA8888.patch
 
 # Fix CPU frequency governor mess caused by recent Intel patches
-Patch225:	https://gitweb.frugalware.org/frugalware-current/raw/50690405717979871bb17b8e6b553799a203c6ae/source/base/kernel/0001-Revert-cpufreq-Avoid-configuring-old-governors-as-de.patch
-Patch226:	https://gitweb.frugalware.org/frugalware-current/raw/50690405717979871bb17b8e6b553799a203c6ae/source/base/kernel/revert-parts-of-a00ec3874e7d326ab2dffbed92faddf6a77a84e9-no-Intel-NO.patch
+# gitweb.frugalware.org no longer resolves. Use the copies in the repository.
+Patch225:	0001-Revert-cpufreq-Avoid-configuring-old-governors-as-de.patch
+Patch226:	revert-parts-of-a00ec3874e7d326ab2dffbed92faddf6a77a84e9-no-Intel-NO.patch
 
 # Fix perf — 7.2 rewrote tools/perf libunwind/JVMTI bits; needs rebasing
 #Patch230:	linux-5.11-perf-compile.patch
@@ -472,21 +474,26 @@ Patch226:	https://gitweb.frugalware.org/frugalware-current/raw/50690405717979871
 
 # (tpg) Armbian ARM Patches
 # https://github.com/armbian/build/tree/main/patch/kernel/archive/
-Patch240:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/board-rockpro64-fix-emmc.patch
-Patch242:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/board-rockpro64-work-led-heartbeat.patch
+# Live rockchip64-6.0 copies of these have drifted. Use the repository
+# files that apply to 7.3.
+Patch240:	board-rockpro64-fix-emmc.patch
+Patch242:	board-rockpro64-work-led-heartbeat.patch
 Patch243:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/general-fix-mmc-signal-voltage-before-reboot.patch
-Patch245:	https://github.com/armbian/build/raw/refs/heads/main/patch/kernel/archive/rockchip64-6.11/rk3399-unlock-temperature.patch
-Patch246:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/general-increasing_DMA_block_memory_allocation_to_2048.patch
-Patch247:	https://raw.githubusercontent.com/armbian/build/main/patch/kernel/archive/rockchip64-6.5/general-rk808-configurable-switch-voltage-steps.patch
-Patch248:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/rk3399-sd-drive-level-8ma.patch
-Patch250:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/rk3399-enable-dwc3-xhci-usb-trb-quirk.patch
-Patch254:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/rk3399-rp64-rng.patch
+# rockchip64-6.11 path 404s. The repository copy applies to 7.3.
+Patch245:	rk3399-unlock-temperature.patch
+Patch246:	general-increasing_DMA_block_memory_allocation_to_2048.patch
+# rockchip64-6.5 path 404s. The repository copy applies to 7.3.
+Patch247:	general-rk808-configurable-switch-voltage-steps.patch
+Patch248:	rk3399-sd-drive-level-8ma.patch
+Patch250:	rk3399-enable-dwc3-xhci-usb-trb-quirk.patch
+Patch254:	rk3399-rp64-rng.patch
 
 # (tpg) Manjaro ARM Patches
 #Patch260:	https://gitlab.manjaro.org/manjaro-arm/packages/core/linux/-/raw/master/1005-panfrost-Silence-Panfrost-gem-shrinker-loggin.patch
 
 # Other ARM64 patches
-Patch261:	https://raw.githubusercontent.com/immortalwrt/immortalwrt/master/target/linux/rockchip/patches-5.15/992-rockchip-rk3399-overclock-to-2.2-1.8-GHz.patch
+# Upstream path under patches-5.15 is gone. Keep the copy we ship.
+Patch261:	992-rockchip-rk3399-overclock-to-2.2-1.8-GHz.patch
 
 # (tpg) patches taken from https://github.com/OpenMandrivaSoftware/os-image-builder/tree/master/device/rockchip/generic/kernel-patches
 Patch300:	add-board-orangepi-4.patch
