@@ -5,4 +5,4 @@ sources:
   linux-7.3.tar.xz: 01ec5f8fdfd94e191ba8a35f52e64ce6a54a66b6
   nexus-20261107.tar.gz: 84f0e84ab5928f015c4ab2b8cd50ef2d024af0c9
   620.73.04.tar.gz: d7bbdb30cbbb6747c89cae3fa3ba0e765ea570fb
-  patch-7.3.6.xz: 8022e947cd8606d5426fa9f8b67477dc489165db
+  patch-7.3.7.xz: 207eae0b9da56fa27539519b933b35ca106102ca
