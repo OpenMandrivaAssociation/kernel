@@ -604,7 +604,6 @@ BuildRequires:	bison
 BuildRequires:	binutils
 BuildRequires:	hostname
 BuildRequires:	gnutar
-BuildRequires:	clang
 BuildRequires:	llvm
 BuildRequires:	lld
 BuildRequires:	pkgconfig(libcap)
