@@ -741,9 +741,11 @@ Provides:	installonlypkg(kernel)
 Recommends:	iw
 Recommends:	dracut >= 047
 # %{arm} is 32-bit only and boots with U-Boot. aarch64 is in %{armx}.
+# rpm has no %elifnarch.
 %ifarch %{ix86} %{x86_64}
 Requires(post):	grub2 >= 2.02-27
-%elifnarch %{arm}
+%endif
+%ifnarch %{ix86} %{x86_64} %{arm}
 Suggests:	grub2
 %endif
 %ifnarch %{armx}
