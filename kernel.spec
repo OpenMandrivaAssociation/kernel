@@ -185,7 +185,7 @@
 # compose tar.xz name and release
 %define kernelversion 7
 %define patchlevel 3
-%define sublevel 9
+%define sublevel 10
 #define relc 7
 
 # Having different top level names for packges means that you have to remove
@@ -459,9 +459,10 @@ Patch217:	acpi-chipset-workarounds-shouldnt-be-necessary-on-non-x86.patch
 Patch218:	amdgpu-ignore-min-pcap.patch
 # Imported from Nobara. Enable full AMD GPU controls like fan speed etc (needed for corectrl and others)
 Patch219:	https://raw.githubusercontent.com/Nobara-Project/rpm-sources/main/baseos/kernel/6.7.6/0001-Set-amdgpu.ppfeaturemask-0xffffffff-as-default.patch
-# drm/amd#5339: KWin 6.7 picks advertised RA24 (RGBA8888) and amdgpu rejects it
-Patch220:	drm-amd-display-add-RGBA8888-format.patch
-Patch221:	drm-amd-display-fix-DCE-crossbar-for-RGBA8888.patch
+# drm/amd#5339 landed in 7.3.10 (Add RGBA8888 surface pixel format
+# support, and Fix DCE crossbar for RGBA8888 surface format).
+#Patch220:	drm-amd-display-add-RGBA8888-format.patch
+#Patch221:	drm-amd-display-fix-DCE-crossbar-for-RGBA8888.patch
 
 # Fix CPU frequency governor mess caused by recent Intel patches
 # gitweb.frugalware.org no longer resolves. Use the copies in the repository.
