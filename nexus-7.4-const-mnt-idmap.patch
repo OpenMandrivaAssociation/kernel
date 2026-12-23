@@ -1,0 +1,94 @@
+--- linux/drivers/nexus/node_monitor.c	2026-12-23 17:02:23.904913333 +0100
++++ linux/drivers/nexus/node_monitor.c	2026-12-23 17:02:23.925332042 +0100
+@@ -249,7 +249,7 @@
+ 	 * START_WATCHING. Delivery is checked against these, never the
+ 	 * worker's creds. */
+ 	const struct cred *cred;
+-	struct mnt_idmap  *idmap;
++	const struct mnt_idmap  *idmap;
+ 
+ 	/* Tag-along listener on parent dir for child move events. */
+ 	bool             is_tagalong;
+@@ -283,7 +283,7 @@
+ }
+ 
+ /* MAY_READ|MAY_EXEC on a directory with the overridden cred. */
+-static bool nm_cred_can_read_dir(struct mnt_idmap *idmap, struct dentry *dir)
++static bool nm_cred_can_read_dir(const struct mnt_idmap *idmap, struct dentry *dir)
+ {
+ 	if (dir == NULL || d_inode(dir) == NULL)
+ 		return false;
+@@ -293,7 +293,7 @@
+ }
+ 
+ /* MAY_EXEC on every directory from the volume root to dentry. */
+-static bool nm_cred_reachable(struct mnt_idmap *idmap, struct dentry *dentry)
++static bool nm_cred_reachable(const struct mnt_idmap *idmap, struct dentry *dentry)
+ {
+ 	struct dentry *root;
+ 	struct dentry *d;
+@@ -480,7 +480,7 @@
+ 	/* Listener-cred delivery check, run on the worker. cred holds a
+ 	 * ref; dir/node hold dentry refs when the kind needs them. */
+ 	const struct cred *cred;
+-	struct mnt_idmap  *idmap;
++	const struct mnt_idmap  *idmap;
+ 	enum nm_check_kind check_kind;
+ 	struct dentry     *check_dir;
+ 	struct dentry     *check_node;
+@@ -526,7 +526,7 @@
+ 
+ static void queue_notification_checked(struct kmsg_builder *msg,
+ 	port_id port, uint32_t token, const struct cred *cred,
+-	struct mnt_idmap *idmap, enum nm_check_kind kind,
++	const struct mnt_idmap *idmap, enum nm_check_kind kind,
+ 	struct dentry *dir, struct dentry *node)
+ {
+ 	struct deferred_notification *notif;
+@@ -739,7 +739,7 @@
+ 	uint32_t token;
+ 	uint32_t flags;
+ 	const struct cred *cred;
+-	struct mnt_idmap  *idmap;
++	const struct mnt_idmap  *idmap;
+ 	bool    is_tagalong;
+ 	dev_t   tagalong_dev;
+ 	ino_t   tagalong_ino;
+@@ -775,7 +775,7 @@
+  * worker applies the listener-cred reachability check before the port
+  * write. node NULL leaves the check at NM_CHK_NONE (still needs a cred). */
+ static void notify_attr_changed(struct nexus_listener *listener,
+-	const struct cred *cred, struct mnt_idmap *idmap,
++	const struct cred *cred, const struct mnt_idmap *idmap,
+ 	struct dentry *node, dev_t device, int32_t node_vref_id,
+ 	int32_t dir_vref_id, const char *attr, int cause)
+ {
+@@ -1396,7 +1396,7 @@
+ static noinline void nm_queue_move_out(dev_t device, int32_t from_dir,
+ 	const char *from_name, int32_t to_dir, const char *to_name,
+ 	int32_t child, port_id port, uint32_t token,
+-	const struct cred *cred, struct mnt_idmap *idmap,
++	const struct cred *cred, const struct mnt_idmap *idmap,
+ 	struct dentry *check_dir, struct dentry *other_dir, bool far_side)
+ {
+ 	char buf[KMSG_BUFFER_SIZE];
+--- linux/drivers/nexus/query.c	2026-12-23 17:02:23.905015364 +0100
++++ linux/drivers/nexus/query.c	2026-12-23 17:02:23.926705280 +0100
+@@ -922,7 +922,7 @@
+ 
+ /* A ref's allowed mode is what an open with no explicit mode gets: read
+  * always, write only on a non-directory the opener may write. */
+-static fmode_t q_vref_mode(struct mnt_idmap *idmap, struct dentry *dentry)
++static fmode_t q_vref_mode(const struct mnt_idmap *idmap, struct dentry *dentry)
+ {
+ 	struct inode *inode = d_inode(dentry);
+ 
+@@ -954,7 +954,7 @@
+ 	u64		root_ino;
+ 
+ 	struct path	root_path;
+-	struct mnt_idmap	*idmap;
++	const struct mnt_idmap	*idmap;
+ 
+ 	/* Opener's credentials, captured at QUERY_OPEN. Live events and
+ 	 * predicate evaluation run as this cred. */

@@ -430,7 +430,11 @@ Source1020:	https://github.com/Numerio/Nexus/archive/70fa963ce1f501bd4e4ca4cd525
 # 20261221 (70fa963, "attribute: hand out a slash in an attribute name as 0x01").
 # Extract is Nexus-<full sha>/nexus. obj-m is nexus.o area.o nexus_node_monitor.o.
 # nexus_team_init() already takes (void). Previous snapshot was 20261107.
-#Patch1021:	nexus-compile.patch
+# 7.4 mnt_idmap() returns const struct mnt_idmap *. Nexus stores that
+# pointer and passes it to inode_permission() and vfs_getxattr(), which
+# already take const. nexus-compile.patch is the old lookup_one_len port
+# and is not applied; this snapshot already has that change.
+Patch1021:	nexus-7.4-const-mnt-idmap.patch
 
 # facer: Acer Predator turbo, RGB and macro keys (e97bb635, 2026-11-11).
 # Same WMI GUIDs as acer-wmi. Blacklist acer-wmi to bind this instead.
