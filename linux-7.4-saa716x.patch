@@ -1,5 +1,5 @@
 diff --git a/drivers/media/pci/Kconfig b/drivers/media/pci/Kconfig
-index bfdb200f85a33..e81d38f8f106b 100644
+index bfdb200f85a33f..e81d38f8f106bd 100644
 --- a/drivers/media/pci/Kconfig
 +++ b/drivers/media/pci/Kconfig
 @@ -42,6 +42,7 @@ source "drivers/media/pci/cx23885/Kconfig"
@@ -11,7 +11,7 @@ index bfdb200f85a33..e81d38f8f106b 100644
  
  endif
 diff --git a/drivers/media/pci/Makefile b/drivers/media/pci/Makefile
-index c4508b6723a98..9ce165f5d2428 100644
+index c4508b6723a984..9ce165f5d2428e 100644
 --- a/drivers/media/pci/Makefile
 +++ b/drivers/media/pci/Makefile
 @@ -22,6 +22,7 @@ obj-y        +=	ttpci/		\
@@ -24,7 +24,7 @@ index c4508b6723a98..9ce165f5d2428 100644
  obj-$(CONFIG_VIDEO_CX18) += cx18/
 diff --git a/drivers/media/pci/saa716x/Kconfig b/drivers/media/pci/saa716x/Kconfig
 new file mode 100644
-index 0000000000000..d789c10ebccf7
+index 00000000000000..d789c10ebccf77
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/Kconfig
 @@ -0,0 +1,55 @@
@@ -85,7 +85,7 @@ index 0000000000000..d789c10ebccf7
 +endif # SAA716X_SUPPORT
 diff --git a/drivers/media/pci/saa716x/Makefile b/drivers/media/pci/saa716x/Makefile
 new file mode 100644
-index 0000000000000..138a3d1ee4824
+index 00000000000000..138a3d1ee48241
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/Makefile
 @@ -0,0 +1,22 @@
@@ -113,7 +113,7 @@ index 0000000000000..138a3d1ee4824
 +ccflags-y += -I $(srctree)/drivers/media/tuners/
 diff --git a/drivers/media/pci/saa716x/saa716x_adap.c b/drivers/media/pci/saa716x/saa716x_adap.c
 new file mode 100644
-index 0000000000000..879b9029cfbb6
+index 00000000000000..879b9029cfbb60
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_adap.c
 @@ -0,0 +1,327 @@
@@ -446,7 +446,7 @@ index 0000000000000..879b9029cfbb6
 +EXPORT_SYMBOL(saa716x_dvb_exit);
 diff --git a/drivers/media/pci/saa716x/saa716x_adap.h b/drivers/media/pci/saa716x/saa716x_adap.h
 new file mode 100644
-index 0000000000000..d9772bc7e48b3
+index 00000000000000..d9772bc7e48b35
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_adap.h
 @@ -0,0 +1,11 @@
@@ -463,7 +463,7 @@ index 0000000000000..d9772bc7e48b3
 +#endif /* __SAA716x_ADAP_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_aip_reg.h b/drivers/media/pci/saa716x/saa716x_aip_reg.h
 new file mode 100644
-index 0000000000000..fe9465cae90dc
+index 00000000000000..fe9465cae90dce
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_aip_reg.h
 @@ -0,0 +1,64 @@
@@ -533,7 +533,7 @@ index 0000000000000..fe9465cae90dc
 +#endif /* __SAA716x_AIP_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_boot.c b/drivers/media/pci/saa716x/saa716x_boot.c
 new file mode 100644
-index 0000000000000..44b29ba185379
+index 00000000000000..44b29ba185379b
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_boot.c
 @@ -0,0 +1,92 @@
@@ -631,7 +631,7 @@ index 0000000000000..44b29ba185379
 +EXPORT_SYMBOL(saa716x_jetpack_init);
 diff --git a/drivers/media/pci/saa716x/saa716x_boot.h b/drivers/media/pci/saa716x/saa716x_boot.h
 new file mode 100644
-index 0000000000000..dee919c9a3e36
+index 00000000000000..dee919c9a3e36d
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_boot.h
 @@ -0,0 +1,13 @@
@@ -650,7 +650,7 @@ index 0000000000000..dee919c9a3e36
 +#endif /* __SAA716x_BOOT_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_budget.c b/drivers/media/pci/saa716x/saa716x_budget.c
 new file mode 100644
-index 0000000000000..f4b7064d4012f
+index 00000000000000..f4b7064d4012f5
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_budget.c
 @@ -0,0 +1,501 @@
@@ -1157,7 +1157,7 @@ index 0000000000000..f4b7064d4012f
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/media/pci/saa716x/saa716x_budget.h b/drivers/media/pci/saa716x/saa716x_budget.h
 new file mode 100644
-index 0000000000000..06d46deca6d00
+index 00000000000000..06d46deca6d002
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_budget.h
 @@ -0,0 +1,14 @@
@@ -1177,7 +1177,7 @@ index 0000000000000..06d46deca6d00
 +#endif /* __SAA716x_BUDGET_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_cgu.c b/drivers/media/pci/saa716x/saa716x_cgu.c
 new file mode 100644
-index 0000000000000..453bc29968d01
+index 00000000000000..453bc29968d01b
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_cgu.c
 @@ -0,0 +1,503 @@
@@ -1686,7 +1686,7 @@ index 0000000000000..453bc29968d01
 +EXPORT_SYMBOL(saa716x_cgu_init);
 diff --git a/drivers/media/pci/saa716x/saa716x_cgu.h b/drivers/media/pci/saa716x/saa716x_cgu.h
 new file mode 100644
-index 0000000000000..28400707d6293
+index 00000000000000..28400707d62930
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_cgu.h
 @@ -0,0 +1,65 @@
@@ -1757,7 +1757,7 @@ index 0000000000000..28400707d6293
 +#endif /* __SAA716x_CGU_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_cgu_reg.h b/drivers/media/pci/saa716x/saa716x_cgu_reg.h
 new file mode 100644
-index 0000000000000..ed6de5bb15687
+index 00000000000000..ed6de5bb15687d
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_cgu_reg.h
 @@ -0,0 +1,180 @@
@@ -1943,7 +1943,7 @@ index 0000000000000..ed6de5bb15687
 +#endif /* __SAA716x_CGU_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_dcs_reg.h b/drivers/media/pci/saa716x/saa716x_dcs_reg.h
 new file mode 100644
-index 0000000000000..40c0841934151
+index 00000000000000..40c0841934151b
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_dcs_reg.h
 @@ -0,0 +1,58 @@
@@ -2007,7 +2007,7 @@ index 0000000000000..40c0841934151
 +#endif /* __SAA716x_DCS_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_dma.c b/drivers/media/pci/saa716x/saa716x_dma.c
 new file mode 100644
-index 0000000000000..d50e1e3cd71cd
+index 00000000000000..d50e1e3cd71cdc
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_dma.c
 @@ -0,0 +1,295 @@
@@ -2308,7 +2308,7 @@ index 0000000000000..d50e1e3cd71cd
 +}
 diff --git a/drivers/media/pci/saa716x/saa716x_dma.h b/drivers/media/pci/saa716x/saa716x_dma.h
 new file mode 100644
-index 0000000000000..51236db3a32d8
+index 00000000000000..51236db3a32d89
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_dma.h
 @@ -0,0 +1,65 @@
@@ -2379,7 +2379,7 @@ index 0000000000000..51236db3a32d8
 +#endif /* __SAA716x_DMA_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_dma_reg.h b/drivers/media/pci/saa716x/saa716x_dma_reg.h
 new file mode 100644
-index 0000000000000..15a601cd0135a
+index 00000000000000..15a601cd0135a2
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_dma_reg.h
 @@ -0,0 +1,204 @@
@@ -2589,7 +2589,7 @@ index 0000000000000..15a601cd0135a
 +#endif /* __SAA716x_DMA_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_ff.h b/drivers/media/pci/saa716x/saa716x_ff.h
 new file mode 100644
-index 0000000000000..b8be0abababad
+index 00000000000000..b8be0abababad4
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff.h
 @@ -0,0 +1,186 @@
@@ -2781,7 +2781,7 @@ index 0000000000000..b8be0abababad
 +#endif /* __SAA716x_FF_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_ff_cmd.c b/drivers/media/pci/saa716x/saa716x_ff_cmd.c
 new file mode 100644
-index 0000000000000..68cd49ab97a1a
+index 00000000000000..68cd49ab97a1ac
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff_cmd.c
 @@ -0,0 +1,440 @@
@@ -3227,7 +3227,7 @@ index 0000000000000..68cd49ab97a1a
 +
 diff --git a/drivers/media/pci/saa716x/saa716x_ff_cmd.h b/drivers/media/pci/saa716x/saa716x_ff_cmd.h
 new file mode 100644
-index 0000000000000..2252ee5983f5f
+index 00000000000000..2252ee5983f5f0
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff_cmd.h
 @@ -0,0 +1,16 @@
@@ -3249,7 +3249,7 @@ index 0000000000000..2252ee5983f5f
 +#endif /* __SAA716x_FF_CMD_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_ff_ir.c b/drivers/media/pci/saa716x/saa716x_ff_ir.c
 new file mode 100644
-index 0000000000000..2ecf7945599dd
+index 00000000000000..2ecf7945599dd1
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff_ir.c
 @@ -0,0 +1,192 @@
@@ -3447,7 +3447,7 @@ index 0000000000000..2ecf7945599dd
 +}
 diff --git a/drivers/media/pci/saa716x/saa716x_ff_ir.h b/drivers/media/pci/saa716x/saa716x_ff_ir.h
 new file mode 100644
-index 0000000000000..648959370977c
+index 00000000000000..648959370977cf
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff_ir.h
 @@ -0,0 +1,27 @@
@@ -3480,7 +3480,7 @@ index 0000000000000..648959370977c
 +#endif /* __SAA716x_FF_IR_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_ff_main.c b/drivers/media/pci/saa716x/saa716x_ff_main.c
 new file mode 100644
-index 0000000000000..ffea4ade49390
+index 00000000000000..ffea4ade493909
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff_main.c
 @@ -0,0 +1,1484 @@
@@ -4970,7 +4970,7 @@ index 0000000000000..ffea4ade49390
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/media/pci/saa716x/saa716x_ff_phi.c b/drivers/media/pci/saa716x/saa716x_ff_phi.c
 new file mode 100644
-index 0000000000000..047be1ab3012c
+index 00000000000000..047be1ab3012cb
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff_phi.c
 @@ -0,0 +1,119 @@
@@ -5095,7 +5095,7 @@ index 0000000000000..047be1ab3012c
 +}
 diff --git a/drivers/media/pci/saa716x/saa716x_ff_phi.h b/drivers/media/pci/saa716x/saa716x_ff_phi.h
 new file mode 100644
-index 0000000000000..27cb29a3b2c79
+index 00000000000000..27cb29a3b2c794
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_ff_phi.h
 @@ -0,0 +1,15 @@
@@ -5116,7 +5116,7 @@ index 0000000000000..27cb29a3b2c79
 +#endif /* __SAA716x_FF_PHI_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_fgpi.c b/drivers/media/pci/saa716x/saa716x_fgpi.c
 new file mode 100644
-index 0000000000000..cbb380bdbecd4
+index 00000000000000..cbb380bdbecd44
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_fgpi.c
 @@ -0,0 +1,396 @@
@@ -5518,7 +5518,7 @@ index 0000000000000..cbb380bdbecd4
 +EXPORT_SYMBOL_GPL(saa716x_fgpi_exit);
 diff --git a/drivers/media/pci/saa716x/saa716x_fgpi.h b/drivers/media/pci/saa716x/saa716x_fgpi.h
 new file mode 100644
-index 0000000000000..d22bf9525c682
+index 00000000000000..d22bf9525c682e
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_fgpi.h
 @@ -0,0 +1,94 @@
@@ -5618,7 +5618,7 @@ index 0000000000000..d22bf9525c682
 +#endif /* __SAA716x_FGPI_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_fgpi_reg.h b/drivers/media/pci/saa716x/saa716x_fgpi_reg.h
 new file mode 100644
-index 0000000000000..7da871363d102
+index 00000000000000..7da871363d1024
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_fgpi_reg.h
 @@ -0,0 +1,76 @@
@@ -5700,7 +5700,7 @@ index 0000000000000..7da871363d102
 +#endif /* __SAA716x_FGPI_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_gpio.c b/drivers/media/pci/saa716x/saa716x_gpio.c
 new file mode 100644
-index 0000000000000..13232ff568eec
+index 00000000000000..13232ff568eec1
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_gpio.c
 @@ -0,0 +1,77 @@
@@ -5783,7 +5783,7 @@ index 0000000000000..13232ff568eec
 +EXPORT_SYMBOL_GPL(saa716x_gpio_read);
 diff --git a/drivers/media/pci/saa716x/saa716x_gpio.h b/drivers/media/pci/saa716x/saa716x_gpio.h
 new file mode 100644
-index 0000000000000..6699505bd1022
+index 00000000000000..6699505bd1022f
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_gpio.h
 @@ -0,0 +1,22 @@
@@ -5811,7 +5811,7 @@ index 0000000000000..6699505bd1022
 +#endif /* __SAA716x_GPIO_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_gpio_reg.h b/drivers/media/pci/saa716x/saa716x_gpio_reg.h
 new file mode 100644
-index 0000000000000..63a1bdc34102e
+index 00000000000000..63a1bdc34102e9
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_gpio_reg.h
 @@ -0,0 +1,49 @@
@@ -5866,7 +5866,7 @@ index 0000000000000..63a1bdc34102e
 +#endif /* __SAA716x_GPIO_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_greg_reg.h b/drivers/media/pci/saa716x/saa716x_greg_reg.h
 new file mode 100644
-index 0000000000000..c93bebdbd9ae8
+index 00000000000000..c93bebdbd9ae85
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_greg_reg.h
 @@ -0,0 +1,96 @@
@@ -5968,7 +5968,7 @@ index 0000000000000..c93bebdbd9ae8
 +#endif /* __SAA716x_GREG_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_hybrid.c b/drivers/media/pci/saa716x/saa716x_hybrid.c
 new file mode 100644
-index 0000000000000..69e60eb7ee8fb
+index 00000000000000..69e60eb7ee8fb9
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_hybrid.c
 @@ -0,0 +1,471 @@
@@ -6445,7 +6445,7 @@ index 0000000000000..69e60eb7ee8fb
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/media/pci/saa716x/saa716x_hybrid.h b/drivers/media/pci/saa716x/saa716x_hybrid.h
 new file mode 100644
-index 0000000000000..30cc44c7eb1cb
+index 00000000000000..30cc44c7eb1cb5
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_hybrid.h
 @@ -0,0 +1,12 @@
@@ -6463,7 +6463,7 @@ index 0000000000000..30cc44c7eb1cb
 +#endif /* __SAA716x_HYBRID_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_i2c.c b/drivers/media/pci/saa716x/saa716x_i2c.c
 new file mode 100644
-index 0000000000000..934902b39ea88
+index 00000000000000..934902b39ea88e
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_i2c.c
 @@ -0,0 +1,349 @@
@@ -6818,7 +6818,7 @@ index 0000000000000..934902b39ea88
 +EXPORT_SYMBOL_GPL(saa716x_i2c_exit);
 diff --git a/drivers/media/pci/saa716x/saa716x_i2c.h b/drivers/media/pci/saa716x/saa716x_i2c.h
 new file mode 100644
-index 0000000000000..bc85e75b1a2cd
+index 00000000000000..bc85e75b1a2cd1
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_i2c.h
 @@ -0,0 +1,38 @@
@@ -6862,7 +6862,7 @@ index 0000000000000..bc85e75b1a2cd
 +#endif /* __SAA716x_I2C_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_i2c_reg.h b/drivers/media/pci/saa716x/saa716x_i2c_reg.h
 new file mode 100644
-index 0000000000000..ecad88873bc7d
+index 00000000000000..ecad88873bc7d9
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_i2c_reg.h
 @@ -0,0 +1,147 @@
@@ -7015,7 +7015,7 @@ index 0000000000000..ecad88873bc7d
 +#endif /* __SAA716x_I2C_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_mod.h b/drivers/media/pci/saa716x/saa716x_mod.h
 new file mode 100644
-index 0000000000000..4e0a6666da32d
+index 00000000000000..4e0a6666da32d0
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_mod.h
 @@ -0,0 +1,27 @@
@@ -7048,7 +7048,7 @@ index 0000000000000..4e0a6666da32d
 +#endif /* __SAA716x_MOD_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_msi_reg.h b/drivers/media/pci/saa716x/saa716x_msi_reg.h
 new file mode 100644
-index 0000000000000..fab291f6a8b19
+index 00000000000000..fab291f6a8b190
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_msi_reg.h
 @@ -0,0 +1,145 @@
@@ -7199,7 +7199,7 @@ index 0000000000000..fab291f6a8b19
 +#endif /* __SAA716x_MSI_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_pci.c b/drivers/media/pci/saa716x/saa716x_pci.c
 new file mode 100644
-index 0000000000000..768a189e137c9
+index 00000000000000..768a189e137c94
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_pci.c
 @@ -0,0 +1,161 @@
@@ -7366,7 +7366,7 @@ index 0000000000000..768a189e137c9
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/media/pci/saa716x/saa716x_pci.h b/drivers/media/pci/saa716x/saa716x_pci.h
 new file mode 100644
-index 0000000000000..77bee27b3ecc9
+index 00000000000000..77bee27b3ecc9b
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_pci.h
 @@ -0,0 +1,9 @@
@@ -7381,7 +7381,7 @@ index 0000000000000..77bee27b3ecc9
 +#endif /* __SAA716x_PCI_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_phi_reg.h b/drivers/media/pci/saa716x/saa716x_phi_reg.h
 new file mode 100644
-index 0000000000000..60762fabf7cd6
+index 00000000000000..60762fabf7cd68
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_phi_reg.h
 @@ -0,0 +1,96 @@
@@ -7483,7 +7483,7 @@ index 0000000000000..60762fabf7cd6
 +#endif /* __SAA716x_PHI_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_priv.h b/drivers/media/pci/saa716x/saa716x_priv.h
 new file mode 100644
-index 0000000000000..710eaf2ab4dd6
+index 00000000000000..710eaf2ab4dd6f
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_priv.h
 @@ -0,0 +1,104 @@
@@ -7593,7 +7593,7 @@ index 0000000000000..710eaf2ab4dd6
 +#endif /* __SAA716x_PRIV_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_spi_reg.h b/drivers/media/pci/saa716x/saa716x_spi_reg.h
 new file mode 100644
-index 0000000000000..6cb010d69d75b
+index 00000000000000..6cb010d69d75b8
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_spi_reg.h
 @@ -0,0 +1,29 @@
@@ -7628,7 +7628,7 @@ index 0000000000000..6cb010d69d75b
 +#endif /* __SAA716x_SPI_REG_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_vip.c b/drivers/media/pci/saa716x/saa716x_vip.c
 new file mode 100644
-index 0000000000000..de7309625f32d
+index 00000000000000..de7309625f32d1
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_vip.c
 @@ -0,0 +1,395 @@
@@ -8029,7 +8029,7 @@ index 0000000000000..de7309625f32d
 +EXPORT_SYMBOL_GPL(saa716x_vip_exit);
 diff --git a/drivers/media/pci/saa716x/saa716x_vip.h b/drivers/media/pci/saa716x/saa716x_vip.h
 new file mode 100644
-index 0000000000000..fe3064682299b
+index 00000000000000..fe3064682299b6
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_vip.h
 @@ -0,0 +1,60 @@
@@ -8095,7 +8095,7 @@ index 0000000000000..fe3064682299b
 +#endif /* __SAA716x_VIP_H */
 diff --git a/drivers/media/pci/saa716x/saa716x_vip_reg.h b/drivers/media/pci/saa716x/saa716x_vip_reg.h
 new file mode 100644
-index 0000000000000..3e69cef4b1e3e
+index 00000000000000..3e69cef4b1e3e8
 --- /dev/null
 +++ b/drivers/media/pci/saa716x/saa716x_vip_reg.h
 @@ -0,0 +1,143 @@
@@ -8243,7 +8243,7 @@ index 0000000000000..3e69cef4b1e3e
 +
 +#endif /* __SAA716x_VIP_REG_H */
 diff --git a/include/uapi/linux/dvb/audio.h b/include/uapi/linux/dvb/audio.h
-index 77fb866890b42..a480df3d90823 100644
+index 77fb866890b427..a480df3d908237 100644
 --- a/include/uapi/linux/dvb/audio.h
 +++ b/include/uapi/linux/dvb/audio.h
 @@ -81,6 +81,19 @@ typedef struct audio_status {
@@ -8267,7 +8267,7 @@ index 77fb866890b42..a480df3d90823 100644
  
  #endif /* _DVBAUDIO_H_ */
 diff --git a/include/uapi/linux/dvb/osd.h b/include/uapi/linux/dvb/osd.h
-index 6003b108ba45c..0a6f441347103 100644
+index 6003b108ba45cd..0a6f4413471030 100644
 --- a/include/uapi/linux/dvb/osd.h
 +++ b/include/uapi/linux/dvb/osd.h
 @@ -163,4 +163,20 @@ typedef struct osd_cap_s {

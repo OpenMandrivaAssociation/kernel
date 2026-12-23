@@ -1,8 +1,7 @@
 sources:
   tp_smapi-0.45.tgz: ced1ea185dc6acdf0dd9f2a51cd75fc14a19fa82
-  hid-tmff2-20260825.tar.gz: e6166f5854a9633f74ab71df2812af66f5881e88
-  v1.15.1.tar.gz: c9aa5087ca93813ae49b03d29d2f0ffe586a5cf3
-  linux-7.3.tar.xz: 01ec5f8fdfd94e191ba8a35f52e64ce6a54a66b6
-  nexus-20261107.tar.gz: 84f0e84ab5928f015c4ab2b8cd50ef2d024af0c9
   620.85.02.tar.gz: fc7d0b92a92d417bcd040af5b3f9704bd8e6f983
-  patch-7.3.10.xz: eb2b5efe19f0409298bab3a7bd68fb5f07d96a57
+  hid-tmff2-20261222.tar.gz: adfc6eb383e083ff1e728195bc55e89e1ac7a7f8
+  evdi-20261204.tar.gz: ce89dd345d838784c3145fc1636f7a464406d2aa
+  nexus-20261221.tar.gz: c99c82fbf22a7fa99c83921393318170e66f6d1d
+  linux-7.4.tar.xz: 8f596c3b33b1c51b783eff228fce2adc7a00d553

@@ -64,8 +64,8 @@
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0)
 #define v4l2l_f_to_opener(_file, _fh) fh_to_opener(_fh)
-#define v4l2_fh_add(fh, filp) v4l2_fh_add(fh)
-#define v4l2_fh_del(fh, filp) v4l2_fh_del(fh)
+#define v4l2_fh_add(_fh, _file) v4l2_fh_add(_fh)
+#define v4l2_fh_del(_fh, _file) v4l2_fh_del(_fh)
 #else
 #define v4l2l_f_to_opener(_file, _fh) file_to_opener(_file)
 #endif
@@ -252,9 +252,20 @@ static DEFINE_IDR(v4l2loopback_index_idr);
 static DEFINE_MUTEX(v4l2loopback_ctl_mutex);
 
 /* frame intervals */
-#define V4L2LOOPBACK_FRAME_INTERVAL_MAX __UINT32_MAX__
+#ifndef V4L2LOOPBACK_FRAME_INTERVAL_MAX
+#define V4L2LOOPBACK_FRAME_INTERVAL_MAX __INT32_MAX__
+#endif
+#if V4L2LOOPBACK_FRAME_INTERVAL_MAX > __INT32_MAX__
+#warning clipping V4L2LOOPBACK_FRAME_INTERVAL_MAX to __INT32_MAX__
+#undef V4L2LOOPBACK_FRAME_INTERVAL_MAX
+#define V4L2LOOPBACK_FRAME_INTERVAL_MAX __INT32_MAX__
+#endif
+#ifndef V4L2LOOPBACK_FPS_DEFAULT
 #define V4L2LOOPBACK_FPS_DEFAULT 30
+#endif
+#ifndef V4L2LOOPBACK_FPS_MAX
 #define V4L2LOOPBACK_FPS_MAX 1000
+#endif
 
 /* control IDs */
 #define V4L2LOOPBACK_CID_BASE (V4L2_CID_USER_BASE | 0xf000)
@@ -2634,8 +2645,7 @@ static int allocate_buffers(struct v4l2_loopback_device *dev,
 		free_buffers(dev);
 	}
 
-	/* FIXME: set buffers to 0 */
-	dev->image = vmalloc(image_size);
+	dev->image = vzalloc(image_size);
 	if (dev->image == NULL) {
 		dev->buffer_size = dev->image_size = 0;
 		return -ENOMEM;

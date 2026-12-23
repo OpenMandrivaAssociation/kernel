@@ -85,8 +85,8 @@
 # buses, DVB/TV, staging, embedded-SoC audio, and odd firmware-bound drivers.
 
 # Rare / legacy filesystems
-# 7.3 removed appletalk, efs and freevxfs
-%global modules_subpackages can adfs affs afs befs bfs coda cramfs gfs2 hfs hfsplus hpfs jffs2 jfs minix nilfs2 ocfs2 omfs orangefs qnx4 qnx6 romfs ubifs ufs zonefs zd1211rw
+# 7.3 removed appletalk, efs and freevxfs. 7.4 removed bfs.
+%global modules_subpackages can adfs affs afs befs coda cramfs gfs2 hfs hfsplus hpfs jffs2 jfs minix nilfs2 ocfs2 omfs orangefs qnx4 qnx6 romfs ubifs ufs zonefs zd1211rw
 
 # Rare networking (ATM kept available for legacy PPPoA/ADSL; not needed for PPPoE)
 %global modules_subpackages %{modules_subpackages} atm sctp rds tipc hsr batman-adv x25 phonet caif nfc 6lowpan ieee802154 mac802154 openvswitch fddi arcnet isdn
@@ -184,8 +184,8 @@
 # This is the place where you set kernel version i.e 4.5.0
 # compose tar.xz name and release
 %define kernelversion 7
-%define patchlevel 3
-%define sublevel 10
+%define patchlevel 4
+%define sublevel 0
 #define relc 7
 
 # Having different top level names for packges means that you have to remove
@@ -268,7 +268,8 @@ Source0:	https://git.kernel.org/torvalds/t/linux-%{kernelversion}.%{patchlevel}-
 Source0:	http://www.kernel.org/pub/linux/kernel/v%{kernelversion}.x/linux-%{kernelversion}.%{patchlevel}.tar.xz
 Source1:	http://www.kernel.org/pub/linux/kernel/v%{kernelversion}.x/linux-%{kernelversion}.%{patchlevel}.tar.sign
 %endif
-Source2:	https://github.com/Kimplul/hid-tmff2/archive/refs/heads/master.tar.gz#/hid-tmff2-20260825.tar.gz
+# 431d0b63 (2026-12-22). Wheel sources are unchanged since 20260825.
+Source2:	https://github.com/Kimplul/hid-tmff2/archive/431d0b63e2b7bbd51251f07a5a65adb67b980564.tar.gz#/hid-tmff2-20261222.tar.gz
 ### This is for stripped SRC RPM
 %if %{with build_nosrc}
 NoSource:	0
@@ -397,10 +398,11 @@ Patch65:	x86-cpufeaturemasks-no-force.patch
 
 ### Additional hardware support
 ### TV tuners:
-# SAA716x DVB driver (Soeren Moch tree, already ported to 7.3)
-# git clone --depth=1 -b saa716x-7.3 https://github.com/s-moch/linux-saa716x.git
-# git diff v7.3 >linux-7.3-saa716x.patch
-Patch210:	linux-7.3-saa716x.patch
+# SAA716x DVB driver (Soeren Moch tree, saa716x-7.4 @ 2eb7f92e0473).
+# git clone --depth=1 -b saa716x-7.4 https://github.com/s-moch/linux-saa716x.git
+# git diff v7.4...saa716x-7.4
+# OSD_RAW_* / AUDIO_GET_PTS ioctls used by saa716x_ff (Technotrend S2-6400).
+Patch210:	linux-7.4-saa716x.patch
 
 # VirtualBox patches -- added as Source: rather than Patch:
 # because they need to be applied after stuff from the
@@ -410,21 +412,30 @@ Source1005:	vbox-kernel-7.0.patch
 Source1007:	vboxnet-clang.patch
 Source1008:	vbox-modules-7.1.6-compile.patch
 Source1009:	vbox-modules-6.15.patch
+# 7.4 removed drm_crtc_funcs.reset. vbox_crtc_reset() was empty.
+Source1012:	vbox-7.4-drop-crtc-reset.patch
 
 # EVDI Extensible Virtual Display Interface
 # Needed by DisplayLink cruft
-%define evdi_version 1.15.1
-Source1010:	https://github.com/DisplayLink/evdi/archive/refs/tags/v%{evdi_version}.tar.gz
+# bd3078117011 (2026-12-04, "Serialize GEM vmap lazy initialization").
+# v1.15.1 does not build on 7.4. This snapshot's conftest.sh drops
+# drm_crtc_funcs.reset / drm_plane_funcs.reset and follows the moved
+# drm_fb_helper.h. GitHub names the extract evdi-<full sha>.
+Source1010:	https://github.com/DisplayLink/evdi/archive/bd30781170116687cc6bc8615231dc8a9ab74205.tar.gz#/evdi-20261204.tar.gz
 
 # Nexus -- BeOS like IPC, named semaphores, SHM, thread messaging, filesystem event notifications
 # https://github.com/Numerio/Nexus
 # https://v-os.dev/
-Source1020:	https://github.com/Numerio/Nexus/archive/refs/heads/main.tar.gz#/nexus-20261107.tar.gz
-# 20261107 (0730b1cbed, "nexus: let a port's creator take it back after a move").
-# Same Nexus-main/nexus layout and obj-m line. nexus_team_init() already
-# takes (void). Previous snapshot was 20261027 (b21eb2ea). Drops sem.c.
-# nexus-compile.patch was against the 20260831 tree and does not apply.
+Source1020:	https://github.com/Numerio/Nexus/archive/70fa963ce1f501bd4e4ca4cd525b078296180447.tar.gz#/nexus-20261221.tar.gz
+# 20261221 (70fa963, "attribute: hand out a slash in an attribute name as 0x01").
+# Extract is Nexus-<full sha>/nexus. obj-m is nexus.o area.o nexus_node_monitor.o.
+# nexus_team_init() already takes (void). Previous snapshot was 20261107.
 #Patch1021:	nexus-compile.patch
+
+# facer: Acer Predator turbo, RGB and macro keys (e97bb635, 2026-11-11).
+# Same WMI GUIDs as acer-wmi. Blacklist acer-wmi to bind this instead.
+# In-tree acer-wmi-battery (CONFIG_ACER_WMI_BATTERY) covers charge limits.
+Source1040:	facer-20261111.c
 
 # Nvidia GPU driver
 %define nvidia_version 620.85.02
@@ -438,19 +449,30 @@ Source1033:	nvidia-symvers-location.patch
 Source1034:	nvidia-gpio-const.patch
 # 615 passes the dmem region name as a printf format. Force "%s".
 Source1035:	nvidia-dmem-cgroup-init.patch
+# 620.85.02 matches the OpenMandriva userspace driver. 621.x tags are
+# Vulkan beta prereleases. install-to-kernel-tree.sh feeds arm64 kbuild
+# flags to conftest. nvidia-uvm-hmm-7.4.patch does not apply on this tag.
 
 # Assorted fixes
 
 # https://github.com/Kicksecure/tirdad
 Patch100:	security_tirdad.patch
 
-# Bring back ashmem -- anbox and waydroid still need it
+# Bring back ashmem -- anbox and waydroid still need it.
+# 7.4 has no ANDROID kconfig symbol; the staging hook keys off ASHMEM.
+# 7.4: mm_get_unmapped_area, const vm_flags, vma->flags, shrinker_alloc.
 Patch211:	revert-721412ed3d819e767cac2b06646bf03aa158aaec.patch
-# Modular binder and ashmem -- let's try to make anbox happy
-# salsa.debian.org no longer serves the master-branch copies.
-Patch212:	android-enable-building-ashmem-and-binder-as-modules.patch
-Patch213:	export-symbols-needed-by-android-drivers.patch
-Patch216:	restore-exporting-symbols-needed-by-binder.patch
+# 7.4 removed the C binder driver (fd2bc059ed46) and left the Rust one.
+# Rust cannot be selected together with ThinLTO, modversions and BTF:
+# GENDWARFKSYMS depends on !LTO, and BTF with LTO also blocks Rust.
+# Put the C driver back as binder_linux, the module 7.3 shipped and the
+# name Waydroid expects. Binderfs is linked into that module. The patch
+# also exports the unexported symbols a modular binder needs.
+Patch209:	restore-c-binder.patch
+# Debian's modular binder patches are folded into Patch209.
+#Patch212:	android-enable-building-ashmem-and-binder-as-modules.patch
+#Patch213:	export-symbols-needed-by-android-drivers.patch
+#Patch216:	restore-exporting-symbols-needed-by-binder.patch
 
 Patch214:	ras-fix-build-without-debugfs.patch
 Patch217:	acpi-chipset-workarounds-shouldnt-be-necessary-on-non-x86.patch
@@ -463,6 +485,9 @@ Patch219:	https://raw.githubusercontent.com/Nobara-Project/rpm-sources/main/base
 # support, and Fix DCE crossbar for RGBA8888 surface format).
 #Patch220:	drm-amd-display-add-RGBA8888-format.patch
 #Patch221:	drm-amd-display-fix-DCE-crossbar-for-RGBA8888.patch
+# 7.4 moved include/drm/drm_fb_helper.h. VirtualBox, NVIDIA and EVDI
+# still include that path. The declarations themselves did not change.
+Patch222:	linux-7.4-drm-fb-helper-shim.patch
 
 # Fix CPU frequency governor mess caused by recent Intel patches
 # gitweb.frugalware.org no longer resolves. Use the copies in the repository.
@@ -475,19 +500,20 @@ Patch226:	revert-parts-of-a00ec3874e7d326ab2dffbed92faddf6a77a84e9-no-Intel-NO.p
 
 # (tpg) Armbian ARM Patches
 # https://github.com/armbian/build/tree/main/patch/kernel/archive/
-# Live rockchip64-6.0 copies of these have drifted. Use the repository
-# files that apply to 7.3.
+# Refreshed for the 7.4 rockpro64 dtsi (chosen node moved, led renamed work_led).
 Patch240:	board-rockpro64-fix-emmc.patch
 Patch242:	board-rockpro64-work-led-heartbeat.patch
 Patch243:	https://raw.githubusercontent.com/armbian/build/master/patch/kernel/archive/rockchip64-6.0/general-fix-mmc-signal-voltage-before-reboot.patch
-# rockchip64-6.11 path 404s. The repository copy applies to 7.3.
 Patch245:	rk3399-unlock-temperature.patch
+# Minimum coherent pool 2MiB; the armbian flat-2MiB version no longer matches pool.c.
 Patch246:	general-increasing_DMA_block_memory_allocation_to_2048.patch
-# rockchip64-6.5 path 404s. The repository copy applies to 7.3.
 Patch247:	general-rk808-configurable-switch-voltage-steps.patch
+# 7.4 moved the rk3399 pinctrl groups into rk3399-base.dtsi.
 Patch248:	rk3399-sd-drive-level-8ma.patch
-Patch250:	rk3399-enable-dwc3-xhci-usb-trb-quirk.patch
-Patch254:	rk3399-rp64-rng.patch
+# snps,xhci-trb-ent-quirk is already in the 7.4 rk3399 dts and dwc3 does not parse it.
+#Patch250:	rk3399-enable-dwc3-xhci-usb-trb-quirk.patch
+# rockchip,cryptov1-rng is gone; ff8b8000 is the rk3399-crypto node.
+#Patch254:	rk3399-rp64-rng.patch
 
 # (tpg) Manjaro ARM Patches
 #Patch260:	https://gitlab.manjaro.org/manjaro-arm/packages/core/linux/-/raw/master/1005-panfrost-Silence-Panfrost-gem-shrinker-loggin.patch
@@ -505,7 +531,8 @@ Patch305:	kernel-6.0-rc2-perf-x86-compile.patch
 
 # V4L2 loopback
 # https://github.com/umlaeute/v4l2loopback
-# 442d720262 (2026-10-29) emits a uevent when capture or output becomes ready.
+# 10231486 (2026-12-03). Driver change since 442d720262 is d4af902
+# (2026-12-01), which zeroes buffers when they are allocated.
 Source400:	https://raw.githubusercontent.com/umlaeute/v4l2loopback/main/v4l2loopback.c
 Source401:	https://raw.githubusercontent.com/umlaeute/v4l2loopback/main/v4l2loopback.h
 Source402:	https://raw.githubusercontent.com/umlaeute/v4l2loopback/main/v4l2loopback_formats.h
@@ -593,6 +620,9 @@ Patch998:	https://github.com/torvalds/linux/commit/899558f6782528d5324322ae6e4c2
 # 406e4c9... has landed
 # 7.2 dropped arch/arm64/configs/rockchip_defconfig
 #Patch1019:	https://github.com/torvalds/linux/commit/dfb6b6ac7b8403a37c94e5afb0b990643409cbed.patch
+# 7.4 still exports __lock_task_sighand, which nothing defines. Export
+# lock_task_sighand. The Debian android patch that added the __lock
+# name is not applied.
 Source2000:	7.0-rc1-compile.patch
 Source2001:	7.0-rc1-compile-x86.patch
 
@@ -1118,7 +1148,7 @@ cd ..
 rm -rf open-gpu-kernel-modules-%{nvidia_version}
 %endif
 
-mv Nexus-main/nexus drivers/nexus
+mv Nexus-*/nexus drivers/nexus
 rm drivers/nexus/CMakeLists.txt
 cat >>drivers/Makefile <<'EOF'
 obj-$(CONFIG_NEXUS) += nexus/
@@ -1127,7 +1157,7 @@ sed -i -e '/endmenu/i config NEXUS\n	tristate "BeOS-like IPC etc."\n	help\n	  Be
 sed -i -e 's,obj-m,obj-$(CONFIG_NEXUS),g' drivers/nexus/Makefile
 # The header already uses (void); clang rejects the empty definition.
 sed -i -e 's/^struct nexus_team\* nexus_team_init()$/struct nexus_team* nexus_team_init(void)/' drivers/nexus/nexus_core.c
-rm -rf Nexus-main
+rm -rf Nexus-*
 
 # uses --sort=name and other gnutar specific options
 sed -i -e '/\${TAR}/iTAR=gtar' kernel/gen_kheaders.sh
@@ -1181,11 +1211,11 @@ sed -i -e 's,vm_clean ,,' tools/Makefile
 
 %if %{with evdi}
 # Merge EVDI
-mv evdi-%{evdi_version}/module drivers/gpu/drm/evdi
-rm -rf evdi-%{evdi_version}
+mv evdi-*/module drivers/gpu/drm/evdi
+rm -rf evdi-*
 sed -i -e '/imagination/isource "drivers/gpu/drm/evdi/Kconfig"' drivers/gpu/drm/Kconfig
 # DKMS/out-of-tree Makefile is not usable in-tree. Keep the same objects as
-# upstream 1.15, plus conftest.sh → evdi_detect.h (EVDI_HAVE_* probes).
+# the 20261204 snapshot, plus conftest.sh → evdi_detect.h (EVDI_HAVE_* probes).
 # Do not build the kunit tests/ subtree.
 cat >drivers/gpu/drm/evdi/Makefile <<'EOF'
 ccflags-y += -include $(obj)/evdi_detect.h
@@ -1226,6 +1256,37 @@ cat >>drivers/hid/Makefile <<'EOF'
 obj-$(CONFIG_HID_TMFF_NEW) += tmff-new/
 EOF
 
+# facer: Acer Predator turbo, RGB and macro keys. Same WMI GUIDs as
+# acer-wmi, so blacklist acer-wmi when this module should bind.
+cp %{S:1040} drivers/platform/x86/facer.c
+cat >>drivers/platform/x86/Kconfig <<'EOF'
+
+config FACER
+	tristate "Acer Predator turbo, RGB and macro keys (facer)"
+	depends on X86
+	depends on BACKLIGHT_CLASS_DEVICE
+	depends on SERIO_I8042
+	depends on INPUT
+	depends on RFKILL || RFKILL = n
+	depends on ACPI_EC
+	depends on ACPI_WMI
+	depends on ACPI_VIDEO || ACPI_VIDEO = n
+	depends on HWMON
+	select INPUT_SPARSEKMAP
+	select LEDS_CLASS
+	select NEW_LEDS
+	select ACPI_PLATFORM_PROFILE
+	help
+	  Acer Predator turbo button, keyboard RGB and macro keys that
+	  in-tree acer-wmi does not cover. This binds the same WMI GUIDs
+	  as acer-wmi. Blacklist acer-wmi to use it. The module is named
+	  facer.
+
+	  Charge limits are provided by the in-tree acer-wmi-battery driver.
+
+EOF
+echo 'obj-$(CONFIG_FACER) += facer.o' >>drivers/platform/x86/Makefile
+
 %if 0%{?sublevel:1}
 # make sure the kernel has the sublevel we know it has...
 LC_ALL=C sed -i -e "s/^SUBLEVEL.*/SUBLEVEL = %{sublevel}/" Makefile
@@ -1259,6 +1320,7 @@ EOF
 sed -i -e 's,\$(KBUILD_EXTMOD),drivers/gpu/drm/vboxvideo,g' drivers/gpu/drm/vboxvideo/Makefile*
 sed -i -e "s,^KERN_DIR.*,KERN_DIR := $(pwd)," drivers/gpu/drm/vboxvideo/Makefile*
 patch -p1 -z .1008~ -b <%{S:1008}
+patch -p1 -z .1012~ -b <%{S:1012}
 %endif
 
 # 800x600 is too small to be useful -- even calamares doesn't
@@ -2487,6 +2549,7 @@ done
 %{_kerneldir}/tools
 %{_kerneldir}/usr
 %{_kerneldir}/virt
+%{_kerneldir}/AGENTS.md
 %{_kerneldir}/COPYING
 %{_kerneldir}/CREDITS
 %{_kerneldir}/Kbuild
