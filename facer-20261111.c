@@ -2468,6 +2468,7 @@ struct device *dev, struct kobj_uevent_env *env)
 static int __init gaming_kbbl_cdev_init(void)
 {
 	dev_t dev;
+	struct device *device;
 	int err;
 
 	err = alloc_chrdev_region(&dev, 0, 1, GAMING_KBBL_CHR);
@@ -2483,28 +2484,54 @@ static int __init gaming_kbbl_cdev_init(void)
 	#else
 		gkbbl_dev_class = class_create(THIS_MODULE, GAMING_KBBL_CHR);
 	#endif
+	if (IS_ERR(gkbbl_dev_class)) {
+		err = PTR_ERR(gkbbl_dev_class);
+		gkbbl_dev_class = NULL;
+		pr_err("Failed to create gaming keyboard backlight class: %d\n", err);
+		goto err_chrdev;
+	}
 
 	gkbbl_dev_class->dev_uevent = gkbbl_dev_uevent;
 
 	cdev_init(&gkbbl_dev_data.cdev, &gkbbl_dev_fops);
 	gkbbl_dev_data.cdev.owner = THIS_MODULE;
 
-	cdev_add(&gkbbl_dev_data.cdev, gkbbl_dynamic_dev, 1);
+	err = cdev_add(&gkbbl_dev_data.cdev, gkbbl_dynamic_dev, 1);
+	if (err) {
+		pr_err("Failed to add gaming keyboard backlight cdev: %d\n", err);
+		goto err_class;
+	}
 
-	device_create(gkbbl_dev_class, NULL, gkbbl_dynamic_dev, NULL, "%s-%d",
-			   GAMING_KBBL_CHR,
-			   GAMING_KBBL_MINOR);
+	device = device_create(gkbbl_dev_class, NULL, gkbbl_dynamic_dev, NULL,
+			       "%s-%d", GAMING_KBBL_CHR, GAMING_KBBL_MINOR);
+	if (IS_ERR(device)) {
+		err = PTR_ERR(device);
+		pr_err("Failed to create gaming keyboard backlight device: %d\n", err);
+		goto err_cdev;
+	}
 
 	return 0;
+
+err_cdev:
+	cdev_del(&gkbbl_dev_data.cdev);
+err_class:
+	class_destroy(gkbbl_dev_class);
+	gkbbl_dev_class = NULL;
+err_chrdev:
+	unregister_chrdev_region(gkbbl_dynamic_dev, 1);
+	return err;
 }
 
-static void __exit gaming_kbbl_cdev_exit(void)
+/* Not __exit: acer_wmi_init() calls this when a later step fails. */
+static void gaming_kbbl_cdev_exit(void)
 {
-	device_destroy(gkbbl_dev_class, gkbbl_dynamic_dev);
+	if (!gkbbl_dev_class)
+		return;
 
-	class_unregister(gkbbl_dev_class);
-	class_destroy(gkbbl_dev_class);
+	device_destroy(gkbbl_dev_class, gkbbl_dynamic_dev);
 	cdev_del(&gkbbl_dev_data.cdev);
+	class_destroy(gkbbl_dev_class);
+	gkbbl_dev_class = NULL;
 
 	unregister_chrdev_region(gkbbl_dynamic_dev, 1);
 }
@@ -2578,6 +2605,7 @@ struct device *dev, struct kobj_uevent_env *env)
 static int __init gaming_kbbl_static_cdev_init(void)
 {
 	dev_t dev;
+	struct device *device;
 	int err;
 
 	err = alloc_chrdev_region(&dev, 0, 1, GAMING_KBBL_STATIC_CHR);
@@ -2593,19 +2621,43 @@ static int __init gaming_kbbl_static_cdev_init(void)
 	#else
 		gkbbl_static_dev_class = class_create(THIS_MODULE, GAMING_KBBL_STATIC_CHR);
 	#endif
+	if (IS_ERR(gkbbl_static_dev_class)) {
+		err = PTR_ERR(gkbbl_static_dev_class);
+		gkbbl_static_dev_class = NULL;
+		pr_err("Failed to create gaming keyboard static backlight class: %d\n", err);
+		goto err_chrdev;
+	}
 
 	gkbbl_static_dev_class->dev_uevent = gkbbl_static_dev_uevent;
 
 	cdev_init(&gkbbl_static_dev_data.cdev, &gkbbl_static_dev_fops);
 	gkbbl_static_dev_data.cdev.owner = THIS_MODULE;
 
-	cdev_add(&gkbbl_static_dev_data.cdev, gkbbl_static_dev, 1);
+	err = cdev_add(&gkbbl_static_dev_data.cdev, gkbbl_static_dev, 1);
+	if (err) {
+		pr_err("Failed to add gaming keyboard static backlight cdev: %d\n", err);
+		goto err_class;
+	}
 
-	device_create(gkbbl_static_dev_class, NULL, gkbbl_static_dev, NULL, "%s-%d",
-				  GAMING_KBBL_STATIC_CHR,
-				  GAMING_KBBL_STATIC_MINOR);
+	device = device_create(gkbbl_static_dev_class, NULL, gkbbl_static_dev, NULL,
+			       "%s-%d", GAMING_KBBL_STATIC_CHR,
+			       GAMING_KBBL_STATIC_MINOR);
+	if (IS_ERR(device)) {
+		err = PTR_ERR(device);
+		pr_err("Failed to create gaming keyboard static backlight device: %d\n", err);
+		goto err_cdev;
+	}
 
 	return 0;
+
+err_cdev:
+	cdev_del(&gkbbl_static_dev_data.cdev);
+err_class:
+	class_destroy(gkbbl_static_dev_class);
+	gkbbl_static_dev_class = NULL;
+err_chrdev:
+	unregister_chrdev_region(gkbbl_static_dev, 1);
+	return err;
 }
 
 static int __init gaming_kbbl_poll_and_enable_zones(void)
@@ -2646,13 +2698,16 @@ static int acer_ec_enable_predator_sense(void)
 	return ec_write(ACER_EC_APP_FLAGS, flags | ACER_EC_APP_FLAGS_PSENSE);
 }
 
-static void __exit gaming_kbbl_static_cdev_exit(void)
+/* Not __exit: acer_wmi_init() calls this when a later step fails. */
+static void gaming_kbbl_static_cdev_exit(void)
 {
-	device_destroy(gkbbl_static_dev_class, gkbbl_static_dev);
+	if (!gkbbl_static_dev_class)
+		return;
 
-	class_unregister(gkbbl_static_dev_class);
-	class_destroy(gkbbl_static_dev_class);
+	device_destroy(gkbbl_static_dev_class, gkbbl_static_dev);
 	cdev_del(&gkbbl_static_dev_data.cdev);
+	class_destroy(gkbbl_static_dev_class);
+	gkbbl_static_dev_class = NULL;
 
 	unregister_chrdev_region(gkbbl_static_dev, 1);
 }
@@ -4081,8 +4136,12 @@ static int __init acer_wmi_init(void)
 		interface->capability |= ACER_CAP_SET_FUNCTION_MODE;
 		if (wmi_has_guid(WMID_GUID4)) {
 			gaming_interface->capability |= ACER_CAP_GAMINGKB | ACER_CAP_GAMINGKB_STATIC;
-			gaming_kbbl_cdev_init();
-			gaming_kbbl_static_cdev_init();
+			err = gaming_kbbl_cdev_init();
+			if (err)
+				return err;
+			err = gaming_kbbl_static_cdev_init();
+			if (err)
+				goto error_kbbl;
 			gaming_kbbl_poll_and_enable_zones();
 			if ((quirks->rgb_ec_enable || rgb_ec_enable) &&
 			    acer_ec_enable_predator_sense())
@@ -4101,11 +4160,13 @@ static int __init acer_wmi_init(void)
 		if (ec_raw_mode) {
 			if (ACPI_FAILURE(acer_wmi_enable_ec_raw())) {
 				pr_err("Cannot enable EC raw mode\n");
-				return -ENODEV;
+				err = -ENODEV;
+				goto error_kbbl;
 			}
 		} else if (ACPI_FAILURE(acer_wmi_enable_lm())) {
 			pr_err("Cannot enable Launch Manager mode\n");
-			return -ENODEV;
+			err = -ENODEV;
+			goto error_kbbl;
 		}
 	} else if (ec_raw_mode) {
 		pr_info("No WMID EC raw mode enable method\n");
@@ -4114,7 +4175,7 @@ static int __init acer_wmi_init(void)
 	if (wmi_has_guid(ACERWMID_EVENT_GUID)) {
 		err = acer_wmi_input_setup();
 		if (err)
-			return err;
+			goto error_kbbl;
 		err = acer_wmi_accel_setup();
 		if (err && err != -ENODEV)
 			pr_warn("Cannot enable accelerometer\n");
@@ -4155,6 +4216,9 @@ error_platform_register:
 		acer_wmi_input_destroy();
 	if (acer_wmi_accel_dev)
 		input_unregister_device(acer_wmi_accel_dev);
+error_kbbl:
+	gaming_kbbl_cdev_exit();
+	gaming_kbbl_static_cdev_exit();
 
 	return err;
 }

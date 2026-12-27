@@ -120,6 +120,11 @@
 # flavour package Requires it for now so existing nouveau setups keep working.
 %global modules_subpackages %{modules_subpackages} nouveau
 
+# acer-wmi and facer bind the same WMI GUIDs, so each gets its own package
+# and the two conflict. acer-wmi-battery has a different GUID and works
+# with either driver, so it is a third package. Built on x86 only.
+%global modules_subpackages %{modules_subpackages} acer-wmi.ko=acer-wmi facer.ko=facer acer-wmi-battery.ko=acer-wmi-battery
+
 # Industrial / eval-board IIO (ADC/DAC/chemical/…). Laptop bits stay in main:
 # industrialio core, hid-sensor-*, Cros EC, ACPI ALS, ST LSM6DSx, BMI160/270/323,
 # BMC150, KXCJK-1013.
@@ -250,7 +255,7 @@
 Summary:	Linux kernel built for %{distribution}
 Name:		kernel%{?relc:-rc}
 Version:	%{kernelversion}.%{patchlevel}%{?sublevel:.%{sublevel}}
-Release:	%{?relc:0.rc%{relc}.}1
+Release:	%{?relc:0.rc%{relc}.}2
 License:	GPL-2.0
 Group:		System/Kernel and hardware
 ExclusiveArch:	%{ix86} %{x86_64} %{armx} %{riscv} %{loongarch64}
@@ -426,10 +431,10 @@ Source1010:	https://github.com/DisplayLink/evdi/archive/bd30781170116687cc6bc861
 # Nexus -- BeOS like IPC, named semaphores, SHM, thread messaging, filesystem event notifications
 # https://github.com/Numerio/Nexus
 # https://v-os.dev/
-Source1020:	https://github.com/Numerio/Nexus/archive/70fa963ce1f501bd4e4ca4cd525b078296180447.tar.gz#/nexus-20261221.tar.gz
-# 20261221 (70fa963, "attribute: hand out a slash in an attribute name as 0x01").
+Source1020:	https://github.com/Numerio/Nexus/archive/51b208438a1dc496bcdb5b7f0276e8d82e1fcbf9.tar.gz#/nexus-20261227.tar.gz
+# 20261227 (51b20843, "nexus: inherit the namespace of the nearest ancestor team").
 # Extract is Nexus-<full sha>/nexus. obj-m is nexus.o area.o nexus_node_monitor.o.
-# nexus_team_init() already takes (void). Previous snapshot was 20261107.
+# nexus_team_init() already takes (void). Previous snapshot was 20261221.
 # 7.4 mnt_idmap() returns const struct mnt_idmap *. Nexus stores that
 # pointer and passes it to inode_permission() and vfs_getxattr(), which
 # already take const. nexus-compile.patch is the old lookup_one_len port
@@ -437,8 +442,9 @@ Source1020:	https://github.com/Numerio/Nexus/archive/70fa963ce1f501bd4e4ca4cd525
 Patch1021:	nexus-7.4-const-mnt-idmap.patch
 
 # facer: Acer Predator turbo, RGB and macro keys (e97bb635, 2026-11-11).
-# Same WMI GUIDs as acer-wmi. Blacklist acer-wmi to bind this instead.
-# In-tree acer-wmi-battery (CONFIG_ACER_WMI_BATTERY) covers charge limits.
+# Same WMI GUIDs as acer-wmi. Shipped as kernel-*-modules-facer, which
+# conflicts with kernel-*-modules-acer-wmi. Charge limits are the separate
+# kernel-*-modules-acer-wmi-battery package (CONFIG_ACER_WMI_BATTERY).
 Source1040:	facer-20261111.c
 
 # Nvidia GPU driver
@@ -756,6 +762,15 @@ Recommends:	kernel-firmware
 # update. After it is gone, NVIDIA-proprietary users can uninstall
 # %{name}-${flavour}-modules-nouveau without removing the kernel.
 Requires:	%{name}-${flavour}-modules-nouveau = %{EVRD}
+%endif
+%ifarch %{ix86} %{x86_64}
+# acer-wmi and facer bind the same WMI GUIDs and their module packages
+# conflict. Recommend the in-tree driver so Acer laptops keep working.
+# Installing %{name}-${flavour}-modules-facer removes this for this kernel.
+Recommends:	%{name}-${flavour}-modules-acer-wmi = %{EVRD}
+# Charge limits. Own WMI GUID, so this stays installed with either
+# modules-acer-wmi or modules-facer.
+Recommends:	%{name}-${flavour}-modules-acer-wmi-battery = %{EVRD}
 %endif
 Provides:	kernel = %{kernelversion}.%{patchlevel}
 Provides:	%{name} = %{version}-%{release}
@@ -1261,7 +1276,7 @@ obj-$(CONFIG_HID_TMFF_NEW) += tmff-new/
 EOF
 
 # facer: Acer Predator turbo, RGB and macro keys. Same WMI GUIDs as
-# acer-wmi, so blacklist acer-wmi when this module should bind.
+# acer-wmi. The two modules are packaged separately and conflict.
 cp %{S:1040} drivers/platform/x86/facer.c
 cat >>drivers/platform/x86/Kconfig <<'EOF'
 
@@ -1283,10 +1298,12 @@ config FACER
 	help
 	  Acer Predator turbo button, keyboard RGB and macro keys that
 	  in-tree acer-wmi does not cover. This binds the same WMI GUIDs
-	  as acer-wmi. Blacklist acer-wmi to use it. The module is named
-	  facer.
+	  as acer-wmi. The kernel-*-modules-facer and
+	  kernel-*-modules-acer-wmi packages conflict, so only one is
+	  installed. The module is named facer.
 
-	  Charge limits are provided by the in-tree acer-wmi-battery driver.
+	  Charge limits come from acer-wmi-battery, packaged separately.
+	  That driver has its own WMI GUID and works with acer-wmi or facer.
 
 EOF
 echo 'obj-$(CONFIG_FACER) += facer.o' >>drivers/platform/x86/Makefile
@@ -2442,7 +2459,17 @@ EOF
 		$IS_DONE && continue
 		if [[ -n "${MODPKG_KO[${BN}.ko]}" ]]; then
 			PKG="${MODPKG_KO[${BN}.ko]}"
-			if [[ "$PKG" != "$BN" ]]; then
+			extra=""
+			if [ "$PKG" = "acer-wmi" ]; then
+				D="Acer laptop WMI extras for the ${flavour} kernel"
+				extra="Same WMI GUIDs as facer. This package conflicts with %{name}-${flavour}-modules-facer."
+			elif [ "$PKG" = "facer" ]; then
+				D="Acer Predator turbo, keyboard RGB and macro keys for the ${flavour} kernel"
+				extra="Same WMI GUIDs as acer-wmi. This package conflicts with %{name}-${flavour}-modules-acer-wmi and replaces it for this kernel."
+			elif [ "$PKG" = "acer-wmi-battery" ]; then
+				D="Acer battery charge limits for the ${flavour} kernel"
+				extra="Own WMI GUID. Works alongside either %{name}-${flavour}-modules-acer-wmi or %{name}-${flavour}-modules-facer."
+			elif [[ "$PKG" != "$BN" ]]; then
 				D="$PKG modules for the ${flavour} kernel"
 			else
 				D="$(description $f) for the ${flavour} kernel"
@@ -2460,9 +2487,15 @@ EOF
 				if [ "$PKG" = "nvidia" ]; then
 					echo "Provides:	nvidia-kmod = %{nvidia_version}" >>$SP
 				fi
+				if [ "$PKG" = "acer-wmi" ]; then
+					echo "Conflicts:	%{name}-${flavour}-modules-facer = %{EVRD}" >>$SP
+				elif [ "$PKG" = "facer" ]; then
+					echo "Conflicts:	%{name}-${flavour}-modules-acer-wmi = %{EVRD}" >>$SP
+				fi
 				cat >>"$SP" <<EOF
 ${PERCENT}description -n %{name}-${flavour}-modules-${PKG}
 ${D}
+${extra}
 
 ${PERCENT}postun -n %{name}-${flavour}-modules-${PKG}
 [ -x %{_bindir}/depmod ] && %{_bindir}/depmod -A %{version}-$flavour-%{release}%{disttag}
